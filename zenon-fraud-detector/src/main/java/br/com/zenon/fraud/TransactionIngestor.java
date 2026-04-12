@@ -14,16 +14,20 @@ public class TransactionIngestor {
   private final List<Transaction> transactions = new ArrayList<>();
 
   public TransactionIngestor(String fileName) {
-    parseFile(fileName);
+    parseFile(fileName, MAX_LINES);
   }
 
-  private void parseFile(String fileName) {
-    parseUsingNIO(fileName);
-    // parseUsingBufferedReader(fileName);
-    // parseUsingFileInputStream(fileName);
+  public TransactionIngestor(String fileName, int maxLines) {
+    parseFile(fileName, maxLines);
   }
 
-  public void parseUsingNIO(String fileName) {
+  private void parseFile(String fileName, int maxLines) {
+    parseUsingNIO(fileName, maxLines);
+    // parseUsingBufferedReader(fileName, maxLines);
+    // parseUsingFileInputStream(fileName, maxLines);
+  }
+
+  public void parseUsingNIO(String fileName, int maxLines) {
     transactions.clear();
     Path filePath = Paths.get(fileName);
     try {
@@ -34,20 +38,20 @@ public class TransactionIngestor {
               .map(this::parseLine)
               .filter(Optional::isPresent)
               .map(Optional::get)
-              .limit(MAX_LINES)
+              .limit(maxLines)
               .toList());
     } catch (IOException e) {
       throw new RuntimeException("Erro de IO", e);
     }
   }
 
-  public void parseUsingBufferedReader(String fileName) {
+  public void parseUsingBufferedReader(String fileName, int maxLines) {
     transactions.clear();
     Path filePath = Paths.get(fileName);
     try (BufferedReader br = new BufferedReader(new FileReader(filePath.toFile()))) {
       int cont = 0;
       String line = br.readLine(); // cabeçalho
-      while (line != null && cont <= MAX_LINES + 1) {
+      while (line != null && cont <= maxLines + 1) {
         cont++;
         line = br.readLine();
         Optional<Transaction> transaction = parseLine(line);
@@ -60,13 +64,13 @@ public class TransactionIngestor {
     }
   }
 
-  public void parseUsingFileInputStream(String fileName) {
+  public void parseUsingFileInputStream(String fileName, int maxLines) {
     transactions.clear();
     try (FileInputStream fis = new FileInputStream(fileName);
         Scanner scanner = new Scanner(fis); ) {
 
       int cont = 0;
-      while (scanner.hasNextLine() && cont <= MAX_LINES + 1) {
+      while (scanner.hasNextLine() && cont <= maxLines + 1) {
         String line = scanner.nextLine();
         cont++;
         if (cont == 1) {
