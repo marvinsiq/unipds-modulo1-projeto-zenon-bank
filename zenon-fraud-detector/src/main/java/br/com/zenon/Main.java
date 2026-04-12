@@ -9,11 +9,14 @@ import java.util.stream.Collectors;
 
 public class Main {
 
+  public static final String DATA_FILE = "data/PS_20174392719_1491204439457_log.csv";
+
   static void main() {
 
     IO.println("=================================================");
     TransactionIngestor transactionIngestor =
-        new TransactionIngestor("data/PS_20174392719_1491204439457_log.csv");
+        new TransactionIngestor(DATA_FILE);
+
     IO.println("Total de itens: " + transactionIngestor.getTransactions().size());
     transactionIngestor.getTransactions().stream().limit(10).forEach(IO::println);
 
@@ -47,7 +50,8 @@ public class Main {
     IO.println("=================================================");
     TransactionRepository transactionRepositoryList, transactionRepositoryMap;
 
-    transactionRepositoryList = new TransactionListRepository(transactionIngestor.getTransactions());
+    transactionRepositoryList =
+        new TransactionListRepository(transactionIngestor.getTransactions());
     transactionRepositoryMap = new TransactionMapRepository(transactionIngestor.getTransactions());
 
     findClient(transactionRepositoryList, "C12345");
