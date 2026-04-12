@@ -5,14 +5,10 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 import java.util.logging.Logger;
 
 public class TransactionIngestor {
-
-  Logger logger = Logger.getLogger(TransactionIngestor.class.getName());
 
   private static final int MAX_LINES = 1000;
   private final List<Transaction> transactions = new ArrayList<>();
@@ -23,17 +19,24 @@ public class TransactionIngestor {
 
   private void parseFile(String fileName) {
     parseUsingNIO(fileName);
-    //parseUsingBufferedReader(fileName);
-    //parseUsingFileInputStream(fileName);
+    // parseUsingBufferedReader(fileName);
+    // parseUsingFileInputStream(fileName);
   }
 
   public void parseUsingNIO(String fileName) {
     transactions.clear();
     Path filePath = Paths.get(fileName);
-      try {
-        List<String> lines = Files.readAllLines(filePath);
-        transactions.addAll(lines.stream().skip(1).limit(MAX_LINES).map(this::parseLine).toList());
-      } catch (IOException e) {
+    try {
+      List<String> lines = Files.readAllLines(filePath);
+      transactions.addAll(
+          lines.stream()
+              .skip(1)
+              .map(this::parseLine)
+              .filter(Optional::isPresent)
+              .map(Optional::get)
+              .limit(MAX_LINES)
+              .toList());
+    } catch (IOException e) {
       throw new RuntimeException("Erro de IO", e);
     }
   }
@@ -47,10 +50,8 @@ public class TransactionIngestor {
       while (line != null && cont <= MAX_LINES + 1) {
         cont++;
         line = br.readLine();
-        Transaction transaction = parseLine(line);
-        if (transaction != null) {
-          transactions.add(transaction);
-        }
+        Optional<Transaction> transaction = parseLine(line);
+        transaction.ifPresent(transactions::add);
       }
     } catch (FileNotFoundException e) {
       throw new RuntimeException("Arquivo não encontrado: " + fileName, e);
@@ -71,10 +72,8 @@ public class TransactionIngestor {
         if (cont == 1) {
           continue; // cabeçalho
         }
-        Transaction transaction = parseLine(line);
-        if (transaction != null) {
-          transactions.add(transaction);
-        }
+        Optional<Transaction> transaction = parseLine(line);
+        transaction.ifPresent(transactions::add);
       }
     } catch (FileNotFoundException e) {
       throw new RuntimeException("Arquivo não encontrado: " + fileName, e);
@@ -83,49 +82,84 @@ public class TransactionIngestor {
     }
   }
 
-  private Transaction parseLine(String line) {
+  private Optional<Transaction> parseLine(String line) {
     if (line != null) {
       String[] splitLine = line.split(",");
-      if (splitLine.length == 11) {
-        int index = 0;
+      try {
 
-        String stepString = splitLine[index++];
-        String typeString = splitLine[index++];
-        String amountString = splitLine[index++];
-        String nameOrig = splitLine[index++];
-        String oldbalanceOrgString = splitLine[index++];
-        String newbalanceOrigString = splitLine[index++];
-        String nameDest = splitLine[index++];
-        String oldbalanceDestString = splitLine[index++];
-        String newbalanceDestString = splitLine[index++];
-        String isFraudString = splitLine[index++];
-        String isFlaggedFraudString = splitLine[index];
+        if (splitLine.length == 11) {
+          int index = 0;
 
-        // convert
-        Long step = Long.valueOf(stepString);
-        TransactionType type = TransactionType.valueOf(typeString);
-        BigDecimal amount = new BigDecimal(amountString);
-        BigDecimal oldbalanceOrg = new BigDecimal(oldbalanceOrgString);
-        BigDecimal newbalanceOrig = new BigDecimal(newbalanceOrigString);
-        BigDecimal oldbalanceDest = new BigDecimal(oldbalanceDestString);
-        BigDecimal newbalanceDest = new BigDecimal(newbalanceDestString);
-        boolean isFraud = "1".equals(isFraudString);
-        boolean isFlaggedFraud = "1".equals(isFlaggedFraudString);
+          String stepString = splitLine[index++];
+          String typeString = splitLine[index++];
+          String amountString = splitLine[index++];
+          String nameOrig = splitLine[index++];
+          String oldbalanceOrgString = splitLine[index++];
+          String newbalanceOrigString = splitLine[index++];
+          String nameDest = splitLine[index++];
+          String oldbalanceDestString = splitLine[index++];
+          String newbalanceDestString = splitLine[index++];
+          String isFraudString = splitLine[index++];
+          String isFlaggedFraudString = splitLine[index];
 
-        return new Transaction(
-            step,
-            type,
-            amount,
-            new TransactionCustomer(nameOrig, oldbalanceOrg, newbalanceOrig),
-            new TransactionCustomer(nameDest, oldbalanceDest, newbalanceDest),
-            isFraud,
-            isFlaggedFraud);
-      } else {
-        logger.warning("Ignorando a linha: " + line);
+          // convert
+          long step;
+          try {
+            step = Long.parseLong(stepString);
+          } catch (Exception e) {
+            throw new RuntimeException(
+                "Erro ao converter valor de step para numérico: " + stepString + ".");
+          }
+
+          TransactionType type;
+          try {
+            type = TransactionType.valueOf(typeString);
+          } catch (Exception e) {
+            throw new RuntimeException("Tipo invalido: " + typeString + ".");
+          }
+
+          BigDecimal amount = convertToValidMoney(amountString);
+          BigDecimal oldbalanceOrg = convertToValidMoney(oldbalanceOrgString);
+          BigDecimal newbalanceOrig = convertToValidMoney(newbalanceOrigString);
+          BigDecimal oldbalanceDest = convertToValidMoney(oldbalanceDestString);
+          BigDecimal newbalanceDest = convertToValidMoney(newbalanceDestString);
+
+          boolean isFraud = "1".equals(isFraudString);
+          boolean isFlaggedFraud = "1".equals(isFlaggedFraudString);
+
+          return Optional.of(
+              new Transaction(
+                  step,
+                  type,
+                  amount,
+                  new TransactionCustomer(nameOrig, oldbalanceOrg, newbalanceOrig),
+                  new TransactionCustomer(nameDest, oldbalanceDest, newbalanceDest),
+                  isFraud,
+                  isFlaggedFraud));
+        } else {
+          throw new RuntimeException("Quantidade de campos inválido: " + splitLine.length);
+        }
+      } catch (Exception e) {
+        System.err.println("Erro: " + line + " - " + e.getMessage());
+        return Optional.empty();
       }
     }
 
-    return null;
+    return Optional.empty();
+  }
+
+  private BigDecimal convertToValidMoney(String valor) {
+
+    if (valor == null || "".equals(valor.trim())) {
+      throw new RuntimeException("Valor não pode ser vazio.");
+    }
+    BigDecimal valorBigDecimal = null;
+    try {
+      valorBigDecimal = new BigDecimal(valor);
+    } catch (Exception e) {
+      throw new RuntimeException("Erro ao converter valor monetário '" + valor + "'.");
+    }
+    return valorBigDecimal;
   }
 
   public List<Transaction> getTransactions() {
