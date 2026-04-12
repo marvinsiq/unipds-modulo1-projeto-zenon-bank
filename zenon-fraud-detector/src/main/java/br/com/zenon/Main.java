@@ -1,11 +1,10 @@
 package br.com.zenon;
 
-import br.com.zenon.fraud.FraudAnalyzer;
-import br.com.zenon.fraud.Transaction;
-import br.com.zenon.fraud.TransactionIngestor;
+import br.com.zenon.fraud.*;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class Main {
@@ -19,9 +18,10 @@ public class Main {
     transactionIngestor.getTransactions().stream().limit(10).forEach(IO::println);
 
     IO.println("=================================================");
-    transactionIngestor = new TransactionIngestor("data/paysim_with_bad_data.txt");
-    IO.println("Total de itens: " + transactionIngestor.getTransactions().size());
-    transactionIngestor.getTransactions().stream().limit(10).forEach(IO::println);
+    TransactionIngestor transactionIngestorBadData =
+        new TransactionIngestor("data/paysim_with_bad_data.txt");
+    IO.println("Total de itens: " + transactionIngestorBadData.getTransactions().size());
+    transactionIngestorBadData.getTransactions().stream().limit(10).forEach(IO::println);
 
     IO.println("=================================================");
 
@@ -44,5 +44,27 @@ public class Main {
     IO.println("\nFraudes por Tipo: ");
     fraudAnalyzer.countFraudsByType().forEach((k, v) -> IO.println(k + ": " + v));
 
+    IO.println("=================================================");
+    TransactionRepository transactionRepositoryList, transactionRepositoryMap;
+
+    transactionRepositoryList = new TransactionListRepository(transactionIngestor.getTransactions());
+    transactionRepositoryMap = new TransactionMapRepository(transactionIngestor.getTransactions());
+
+    findClient(transactionRepositoryList, "C12345");
+    findClient(transactionRepositoryMap, "C12345");
+
+    findClient(transactionRepositoryList, "C1231006815");
+    findClient(transactionRepositoryMap, "C1231006815");
+
+    findClient(transactionRepositoryList, "C1868032458");
+    findClient(transactionRepositoryMap, "C1868032458");
+  }
+
+  private static void findClient(
+      TransactionRepository transactionListRepository, String clientName) {
+    Optional<Transaction> transaction =
+        transactionListRepository.findTransactionByOriginName(clientName);
+    transaction.ifPresentOrElse(
+        IO::println, () -> IO.println("Transação não encontrada para o cliente " + clientName));
   }
 }

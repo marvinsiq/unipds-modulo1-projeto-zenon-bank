@@ -10,7 +10,7 @@ import java.util.logging.Logger;
 
 public class TransactionIngestor {
 
-  private static final int MAX_LINES = 1000;
+  private static final int MAX_LINES = 100000;
   private final List<Transaction> transactions = new ArrayList<>();
 
   public TransactionIngestor(String fileName) {
