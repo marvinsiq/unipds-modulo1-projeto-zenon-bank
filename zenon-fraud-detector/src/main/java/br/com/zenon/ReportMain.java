@@ -1,11 +1,9 @@
 package br.com.zenon;
 
-import br.com.zenon.fraud.*;
+import br.com.zenon.fraud.model.TransactionReport;
 
-import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class ReportMain {
 

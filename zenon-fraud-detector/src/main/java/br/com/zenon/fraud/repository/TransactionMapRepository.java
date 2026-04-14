@@ -1,9 +1,8 @@
-package br.com.zenon.fraud;
+package br.com.zenon.fraud.repository;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import br.com.zenon.fraud.model.Transaction;
+
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -21,11 +20,22 @@ public class TransactionMapRepository implements TransactionRepository {
   }
 
   @Override
-  public Optional<Transaction> findTransactionByOriginName(String name) {
+  public Optional<Transaction> findByOriginName(String name) {
     long inicio = System.nanoTime();
     IO.println("\nBuscandp por '%s' no mapa.".formatted(name));
     Optional<Transaction> transaction =  Optional.ofNullable(this.transactions.get(name));
     IO.println("Tempo gasto (map): %fms".formatted((System.nanoTime() - inicio) / 1_000_000.0));
     return transaction;
+  }
+
+  @Override
+  public void save(Transaction transaction) {
+    Objects.requireNonNull(transaction);
+    transactions.put(transaction.origin().name(), transaction);
+  }
+
+  @Override
+  public void deleteAll() {
+    transactions.clear();
   }
 }

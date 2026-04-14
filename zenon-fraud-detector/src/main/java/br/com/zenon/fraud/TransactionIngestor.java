@@ -1,12 +1,16 @@
 package br.com.zenon.fraud;
 
+import br.com.zenon.fraud.model.Transaction;
+import br.com.zenon.fraud.model.TransactionCustomer;
+import br.com.zenon.fraud.model.TransactionType;
+import br.com.zenon.fraud.parser.TransactionParser;
+
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.logging.Logger;
 
 public class TransactionIngestor {
 
@@ -115,12 +119,7 @@ public class TransactionIngestor {
                 "Erro ao converter valor de step para numérico: " + stepString + ".");
           }
 
-          TransactionType type;
-          try {
-            type = TransactionType.valueOf(typeString);
-          } catch (Exception e) {
-            throw new RuntimeException("Tipo invalido: " + typeString + ".");
-          }
+          TransactionType type = TransactionParser.parseTransactionType(typeString);
 
           BigDecimal amount = convertToValidMoney(amountString);
           BigDecimal oldbalanceOrg = convertToValidMoney(oldbalanceOrgString);

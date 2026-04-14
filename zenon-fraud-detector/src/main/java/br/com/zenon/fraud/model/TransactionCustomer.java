@@ -1,4 +1,4 @@
-package br.com.zenon.fraud;
+package br.com.zenon.fraud.model;
 
 import java.math.BigDecimal;
 import java.util.Objects;

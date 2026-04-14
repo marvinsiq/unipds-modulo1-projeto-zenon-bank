@@ -1,8 +1,7 @@
-package br.com.zenon.fraud;
+package br.com.zenon.fraud.model;
 
 import java.math.BigDecimal;
 import java.util.Objects;
-import java.util.Optional;
 
 public record Transaction(
     Long step,

@@ -1,6 +1,10 @@
 package br.com.zenon;
 
 import br.com.zenon.fraud.*;
+import br.com.zenon.fraud.model.Transaction;
+import br.com.zenon.fraud.repository.TransactionListRepository;
+import br.com.zenon.fraud.repository.TransactionMapRepository;
+import br.com.zenon.fraud.repository.TransactionRepository;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -67,7 +71,7 @@ public class Main {
   private static void findClient(
       TransactionRepository transactionListRepository, String clientName) {
     Optional<Transaction> transaction =
-        transactionListRepository.findTransactionByOriginName(clientName);
+        transactionListRepository.findByOriginName(clientName);
     transaction.ifPresentOrElse(
         IO::println, () -> IO.println("Transação não encontrada para o cliente " + clientName));
   }
