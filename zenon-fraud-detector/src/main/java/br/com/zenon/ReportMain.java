@@ -1,5 +1,6 @@
 package br.com.zenon;
 
+import br.com.zenon.fraud.constants.DataFile;
 import br.com.zenon.fraud.model.TransactionReport;
 
 import java.text.NumberFormat;
@@ -7,11 +8,9 @@ import java.util.*;
 
 public class ReportMain {
 
-  public static final String DATA_FILE = "data/PS_20174392719_1491204439457_log.csv";
-
   static void main(String[] args) {
     IO.println("=================================================");
-    TransactionReport transactionReport = new TransactionReport(DATA_FILE);
+    TransactionReport transactionReport = new TransactionReport(DataFile.ZENON_FILE);
     TransactionReport.Statistics statistics = transactionReport.genertateReport();
 
     Locale locale = Locale.of("pt");

@@ -1,5 +1,6 @@
 package br.com.zenon.fraud;
 
+import br.com.zenon.fraud.ingestor.TransactionIngestor;
 import br.com.zenon.fraud.model.Transaction;
 import br.com.zenon.fraud.model.TransactionType;
 

@@ -1,6 +1,8 @@
 package br.com.zenon;
 
 import br.com.zenon.fraud.*;
+import br.com.zenon.fraud.constants.DataFile;
+import br.com.zenon.fraud.ingestor.TransactionIngestor;
 import br.com.zenon.fraud.model.Transaction;
 import br.com.zenon.fraud.repository.TransactionListRepository;
 import br.com.zenon.fraud.repository.TransactionMapRepository;
@@ -13,20 +15,19 @@ import java.util.stream.Collectors;
 
 public class Main {
 
-  public static final String DATA_FILE = "data/PS_20174392719_1491204439457_log.csv";
+
 
   static void main() {
 
     IO.println("=================================================");
-    TransactionIngestor transactionIngestor =
-        new TransactionIngestor(DATA_FILE);
+    TransactionIngestor transactionIngestor = new TransactionIngestor(DataFile.ZENON_FILE);
 
     IO.println("Total de itens: " + transactionIngestor.getTransactions().size());
     transactionIngestor.getTransactions().stream().limit(10).forEach(IO::println);
 
     IO.println("=================================================");
     TransactionIngestor transactionIngestorBadData =
-        new TransactionIngestor("data/paysim_with_bad_data.txt");
+        new TransactionIngestor(DataFile.DATA_PAYSIM_WITH_BAD_DATA_TXT);
     IO.println("Total de itens: " + transactionIngestorBadData.getTransactions().size());
     transactionIngestorBadData.getTransactions().stream().limit(10).forEach(IO::println);
 
@@ -70,8 +71,7 @@ public class Main {
 
   private static void findClient(
       TransactionRepository transactionListRepository, String clientName) {
-    Optional<Transaction> transaction =
-        transactionListRepository.findByOriginName(clientName);
+    Optional<Transaction> transaction = transactionListRepository.findByOriginName(clientName);
     transaction.ifPresentOrElse(
         IO::println, () -> IO.println("Transação não encontrada para o cliente " + clientName));
   }
